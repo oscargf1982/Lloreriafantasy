@@ -71,6 +71,7 @@
     .header-main { flex-direction: column; align-items: flex-start; gap: 12px; }
     .header-logo { width: 100px; height: 100px; }
   }
+  .league-tag {
     font-size: 11px;
     letter-spacing: 4px;
     color: var(--cyan);
@@ -467,7 +468,7 @@
       <textarea id="quejaText" placeholder="Capitán con 2 puntos, lesión en el último minuto, rival con suerte obscena..."></textarea>
     </div>
 
-    <button class="submit-btn" onclick="submitQueja()">😭 ENVIAR LAMENTO</button>
+    <button class="submit-btn" id="btnEnviar">😭 ENVIAR LAMENTO</button>
   </div>
 
   <div class="divider"></div>
@@ -484,45 +485,43 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-import { getDatabase, ref, push, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBBjwGGDXV-RWgLrQJYJFqVy_YuT9WJvqE",
-  authDomain: "punteirolos.firebaseapp.com",
-  databaseURL: "https://punteirolos-default-rtdb.firebaseio.com",
-  projectId: "punteirolos",
-  storageBucket: "punteirolos.firebasestorage.app",
-  messagingSenderId: "983901484290",
-  appId: "1:983901484290:web:1c1218542761e8d7983e1b"
-};
-
-const app = initializeApp(firebaseConfig);
-const db  = getDatabase(app);
-const quejasRef = ref(db, "quejas");
-
+// ── Datos ──
 const managers = [
-  {rank:1,  team:"Abeledos Team",          name:"Camilo Rodríguez",          pts:67},
-  {rank:2,  team:"Liverprol FC",            name:"Adrián Prol",               pts:66},
-  {rank:3,  team:"Aston Vulos",             name:"Kepa Sayou",                pts:66},
-  {rank:4,  team:"Os meninhos",             name:"Roi Valcárcel",             pts:66},
-  {rank:5,  team:"Rober Bielsa",            name:"Rober Bielsa",              pts:64},
-  {rank:6,  team:"All Blacks",              name:"Adrian Vazquez",            pts:60},
-  {rank:7,  team:"Drinks Team",             name:"Michi Rodriguez",           pts:60},
-  {rank:8,  team:"The Admin",               name:"Alberto Vázquez",           pts:58},
-  {rank:9,  team:"A Penela CF",             name:"David Pérez Rodríguez",     pts:58},
-  {rank:10, team:"UD Torre Pacheco",        name:"Figo Dido",                 pts:55},
-  {rank:11, team:"Chaos FC",               name:"Sérgio Méndez",             pts:53},
-  {rank:12, team:"Figo NO",                name:"Marcos Pérez",              pts:51},
-  {rank:13, team:"O Casar",               name:"Alex Gonda",                pts:51},
-  {rank:14, team:"La Conchabanza",         name:"Rubén Rodríguez",           pts:50},
-  {rank:15, team:"Cobra Kai",             name:"Omar López Parga",           pts:50},
-  {rank:16, team:"Obvelot",               name:"Borja Casar",               pts:49},
-  {rank:17, team:"Jouventus de Següín",   name:"Jou Vázquez",               pts:42},
-  {rank:18, team:"Casas Baratas",         name:"Roberto Varela Prada",       pts:41},
-  {rank:19, team:"Galaicos",              name:"Manuel Vázquez Rodríguez",   pts:36},
-  {rank:20, team:"Equipo Multiverso",     name:"Fran López Mariño",          pts:27},
+  {rank:1,  team:"Abeledos Team",        name:"Camilo Rodríguez",        pts:67},
+  {rank:2,  team:"Liverprol FC",          name:"Adrián Prol",             pts:66},
+  {rank:3,  team:"Aston Vulos",           name:"Kepa Sayou",              pts:66},
+  {rank:4,  team:"Os meninhos",           name:"Roi Valcárcel",           pts:66},
+  {rank:5,  team:"Rober Bielsa",          name:"Rober Bielsa",            pts:64},
+  {rank:6,  team:"All Blacks",            name:"Adrian Vazquez",          pts:60},
+  {rank:7,  team:"Drinks Team",           name:"Michi Rodriguez",         pts:60},
+  {rank:8,  team:"The Admin",             name:"Alberto Vázquez",         pts:58},
+  {rank:9,  team:"A Penela CF",           name:"David Pérez Rodríguez",   pts:58},
+  {rank:10, team:"UD Torre Pacheco",      name:"Figo Dido",               pts:55},
+  {rank:11, team:"Chaos FC",              name:"Sérgio Méndez",           pts:53},
+  {rank:12, team:"Figo NO",               name:"Marcos Pérez",            pts:51},
+  {rank:13, team:"O Casar",               name:"Alex Gonda",              pts:51},
+  {rank:14, team:"La Conchabanza",        name:"Rubén Rodríguez",         pts:50},
+  {rank:15, team:"Cobra Kai",             name:"Omar López Parga",        pts:50},
+  {rank:16, team:"Obvelot",               name:"Borja Casar",             pts:49},
+  {rank:17, team:"Jouventus de Següín",   name:"Jou Vázquez",             pts:42},
+  {rank:18, team:"Casas Baratas",         name:"Roberto Varela Prada",    pts:41},
+  {rank:19, team:"Galaicos",              name:"Manuel Vázquez Rodríguez",pts:36},
+  {rank:20, team:"Equipo Multiverso",     name:"Fran López Mariño",       pts:27},
 ];
+
+// ── Helpers ──
+function initials(n){ return n.split(" ").slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
+function nowTime(){ return new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}); }
+function rankClass(r){ if(r===1)return"p1"; if(r===2)return"p2"; if(r===3)return"p3"; if(r>=18)return"bot"; return""; }
+
+function showToast(msg, err=false){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (err ? " err" : "");
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
 
 // ── Standings strip ──
 const strip = document.getElementById("standingsRow");
@@ -542,8 +541,15 @@ managers.forEach(m => {
 const sm = document.getElementById("selManager");
 const st = document.getElementById("selTarget");
 managers.forEach(m => {
-  const o1 = document.createElement("option"); o1.value=m.rank; o1.textContent=`#${m.rank} ${m.name} — ${m.team}`; sm.appendChild(o1);
-  const o2 = document.createElement("option"); o2.value=m.name; o2.textContent=`#${m.rank} ${m.name}`; st.appendChild(o2);
+  const o1 = document.createElement("option");
+  o1.value = m.rank;
+  o1.textContent = `#${m.rank} ${m.name} — ${m.team}`;
+  sm.appendChild(o1);
+
+  const o2 = document.createElement("option");
+  o2.value = m.name;
+  o2.textContent = `#${m.rank} ${m.name}`;
+  st.appendChild(o2);
 });
 
 // ── Slider ──
@@ -551,54 +557,7 @@ const slider = document.getElementById("intSlider");
 const intVal = document.getElementById("intVal");
 slider.oninput = () => intVal.textContent = slider.value;
 
-// ── Helpers ──
-function initials(n){ return n.split(" ").slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
-function nowTime(){ return new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}); }
-function rankClass(r){ if(r===1)return"p1"; if(r===2)return"p2"; if(r===3)return"p3"; if(r>=18)return"bot"; return""; }
-
-// ── Escucha en tiempo real ──
-onValue(query(quejasRef, orderByChild("ts")), snapshot => {
-  const data = snapshot.val();
-  const quejas = data ? Object.values(data).reverse() : [];
-  renderFeed(quejas);
-});
-
-// ── Submit ──
-window.submitQueja = async function() {
-  const rk  = document.getElementById("selManager").value;
-  const txt = document.getElementById("quejaText").value.trim();
-  if(!rk) { showToast("⚠️ ELIGE TU EQUIPO", true); return; }
-  if(!txt){ showToast("⚠️ ESCRIBE TU QUEJA", true); return; }
-
-  const m      = managers.find(x => x.rank == rk);
-  const target = document.getElementById("selTarget").value;
-
-  try {
-    await push(quejasRef, {
-      managerRank: m.rank,
-      managerName: m.name,
-      managerTeam: m.team,
-      managerPts:  m.pts,
-      target,
-      txt,
-      intens: parseInt(slider.value),
-      time:   nowTime(),
-      ts:     Date.now()
-    });
-
-    document.getElementById("selManager").value = "";
-    document.getElementById("selTarget").value  = "";
-    document.getElementById("quejaText").value  = "";
-    slider.value = 5; intVal.textContent = "5";
-    document.querySelectorAll(".stand-chip").forEach(x => x.classList.remove("sel"));
-    showToast("✅ LAMENTO REGISTRADO");
-  } catch(e) {
-    console.error(e);
-    showToast("❌ ERROR AL GUARDAR", true);
-  }
-}
-
-// ── Render ──
+// ── Render feed ──
 function renderFeed(quejas) {
   document.getElementById("feedBadge").textContent = quejas.length;
   const feed = document.getElementById("feed");
@@ -631,13 +590,76 @@ function renderFeed(quejas) {
   }).join("");
 }
 
-function showToast(msg, err=false){
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = "toast" + (err ? " err" : "");
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2500);
+// ── Firebase (aislado para que un fallo no rompa lo demás) ──
+let pushQueja = null;
+
+try {
+  const { initializeApp }    = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js");
+  const { getDatabase, ref, push, onValue, query, orderByChild } =
+    await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js");
+
+  const app = initializeApp({
+    apiKey:            "AIzaSyBBjwGGDXV-RWgLrQJYJFqVy_YuT9WJvqE",
+    authDomain:        "punteirolos.firebaseapp.com",
+    databaseURL:       "https://punteirolos-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId:         "punteirolos",
+    storageBucket:     "punteirolos.firebasestorage.app",
+    messagingSenderId: "983901484290",
+    appId:             "1:983901484290:web:a8ecdc05d2db2b24983e1b"
+  });
+
+  const db        = getDatabase(app);
+  const quejasRef = ref(db, "quejas");
+
+  onValue(query(quejasRef, orderByChild("ts")), snapshot => {
+    const data   = snapshot.val();
+    const quejas = data ? Object.values(data).reverse() : [];
+    renderFeed(quejas);
+  });
+
+  pushQueja = (payload) => push(quejasRef, payload);
+
+} catch(e) {
+  console.error("Firebase no disponible:", e);
+  renderFeed([]);
 }
+
+// ── Submit ──
+document.getElementById("btnEnviar").addEventListener("click", async () => {
+  const rk  = document.getElementById("selManager").value;
+  const txt = document.getElementById("quejaText").value.trim();
+  if(!rk)  { showToast("⚠️ ELIGE TU EQUIPO", true); return; }
+  if(!txt) { showToast("⚠️ ESCRIBE TU QUEJA", true); return; }
+
+  if(!pushQueja) { showToast("❌ SIN CONEXIÓN A FIREBASE", true); return; }
+
+  const m      = managers.find(x => x.rank == rk);
+  const target = document.getElementById("selTarget").value;
+
+  try {
+    await pushQueja({
+      managerRank: m.rank,
+      managerName: m.name,
+      managerTeam: m.team,
+      managerPts:  m.pts,
+      target,
+      txt,
+      intens: parseInt(slider.value),
+      time:   nowTime(),
+      ts:     Date.now()
+    });
+    document.getElementById("selManager").value = "";
+    document.getElementById("selTarget").value  = "";
+    document.getElementById("quejaText").value  = "";
+    slider.value = 5; intVal.textContent = "5";
+    document.querySelectorAll(".stand-chip").forEach(x => x.classList.remove("sel"));
+    showToast("✅ LAMENTO REGISTRADO");
+  } catch(e) {
+    console.error(e);
+    showToast("❌ ERROR AL GUARDAR", true);
+  }
+});
+
 </script>
 </body>
 </html>
