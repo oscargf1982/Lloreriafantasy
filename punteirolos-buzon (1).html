@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muro de la Llorería — Punteirolos 8.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #1a0533;
+    --card:   rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.12);
+    --cyan:   #00d4f5;
+    --green:  #00ff87;
+    --pink:   #e90052;
+    --yellow: #eaff04;
+    --white:  #ffffff;
+    --text2:  rgba(255,255,255,0.5);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background-color: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,212,245,0.03) 60px, rgba(0,212,245,0.03) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,212,245,0.03) 60px, rgba(0,212,245,0.03) 61px);
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    padding: 48px 32px 36px;
+    border-bottom: 2px solid rgba(0,212,245,0.3);
+    overflow: hidden;
+  }
+  header::before {
+    content: '😭';
+    position: absolute;
+    right: -20px; top: -20px;
+    font-size: 200px;
+    opacity: 0.04;
+    transform: rotate(-15deg);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--cyan), var(--green), transparent);
+  }
+
+  .header-main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .header-logo {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 20px rgba(0,212,245,0.3));
+  }
+  @media (max-width: 500px) {
+    .header-main { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .header-logo { width: 100px; height: 100px; }
+  }
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 100px);
+    line-height: 0.88;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+  h1 span { color: var(--pink); display: block; }
+
+  .subtitle {
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .stat-pills {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(0,212,245,0.1);
+    border: 1px solid rgba(0,212,245,0.25);
+    border-radius: 3px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 28px;
+  }
+
+  /* ── STANDINGS STRIP ── */
+  .standings-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 44px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink) transparent;
+  }
+  .stand-chip {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 72px;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .stand-chip:hover, .stand-chip.sel {
+    border-color: var(--cyan);
+    background: rgba(0,212,245,0.1);
+  }
+  .stand-chip.p1  { border-color: var(--yellow); }
+  .stand-chip.p20 { border-color: var(--pink); }
+  .chip-pos {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--yellow);
+  }
+  .stand-chip.p20 .chip-pos { color: var(--pink); }
+  .chip-name {
+    font-size: 9px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 68px;
+  }
+  .chip-pts {
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+
+  /* ── FORM ── */
+  .form-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    margin-bottom: 40px;
+    position: relative;
+  }
+  .form-section::before {
+    content: 'NUEVO LAMENTO';
+    position: absolute;
+    top: -10px; left: 24px;
+    background: var(--bg);
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 580px) { .form-row { grid-template-columns: 1fr; } }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 11px 14px;
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color .2s;
+  }
+  select:focus, textarea:focus { border-color: var(--cyan); background: rgba(0,212,245,0.05); }
+  select option { background: #1a0533; }
+  textarea { resize: vertical; min-height: 100px; }
+  textarea::placeholder { color: rgba(255,255,255,0.22); }
+
+  /* Intensidad */
+  .int-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .int-lbl {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--green), var(--yellow), var(--pink));
+    outline: none;
+    border: none;
+    padding: 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    background: var(--white);
+    border: 2px solid var(--pink);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(233,0,82,.35);
+  }
+  .int-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--pink);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    border: none;
+    border-radius: 4px;
+    color: var(--bg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(0,255,135,.25);
+  }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--cyan), transparent);
+    margin: 0 0 40px;
+    opacity: 0.25;
+  }
+
+  /* ── FEED ── */
+  .feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .feed-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: var(--yellow);
+  }
+  .feed-badge {
+    background: var(--pink);
+    border-radius: 3px;
+    padding: 2px 12px;
+    font-size: 12px;
+    color: var(--white);
+  }
+
+  /* Cards */
+  .complaint {
+    background: var(--card);
+    border-left: 3px solid var(--cyan);
+    border-radius: 3px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    animation: slideIn .3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+  .c-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+  .c-manager { display: flex; align-items: center; gap: 10px; }
+  .c-avatar {
+    width: 38px; height: 38px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #1a7fd4, var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; color: var(--bg); flex-shrink: 0;
+  }
+  .c-name { font-size: 13px; font-weight: 500; color: var(--white); }
+  .c-team { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .c-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .c-dots { display: flex; gap: 3px; }
+  .c-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.13); }
+  .c-dot.on { background: var(--pink); }
+
+  .c-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,.85);
+    font-style: italic;
+  }
+  .c-text::before { content: '"'; color: var(--cyan); font-size: 18px; line-height: 0; vertical-align: -4px; margin-right: 2px; font-style: normal; }
+  .c-text::after  { content: '"'; color: var(--cyan); font-size: 18px; line-height: 0; vertical-align: -4px; margin-left: 2px; font-style: normal; }
+
+  .c-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 1px;
+  }
+  .c-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    padding: 1px 8px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.07);
+  }
+  .c-rank.p1  { color: var(--yellow); }
+  .c-rank.p2  { color: #c0c0c0; }
+  .c-rank.p3  { color: #cd7f32; }
+  .c-rank.bot { color: var(--pink); }
+
+  .c-target { color: var(--cyan); font-style: normal; font-weight: 500; }
+
+  /* Empty */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-txt { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: var(--bg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    padding: 13px 28px;
+    border-radius: 4px;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.err { background: linear-gradient(135deg, var(--pink), #ff4488); color: #fff; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="league-tag">⚽ Punteirolos 8.0 — Temporada 2025/26</div>
+  <div class="header-main">
+    <img src="ChatGPT_Image_16_may_2026__00_08_30.png" alt="Muro de la Llorería" class="header-logo">
+    <div>
+      <h1>Muro de la<span>Llorería</span></h1>
+      <div class="subtitle">Lamentos, excusas & tragedias del fantasy</div>
+      <div class="stat-pills">
+        <div class="pill">20 managers</div>
+        <div class="pill">GW38</div>
+        <div class="pill">Líder: Camilo Rodríguez</div>
+        <div class="pill">Colista: Fran López Mariño</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- STANDINGS STRIP -->
+  <div class="standings-scroll" id="standingsRow"></div>
+
+  <!-- FORM -->
+  <div class="form-section">
+    <div class="form-row">
+      <div>
+        <label>Tu equipo (manager)</label>
+        <select id="selManager"><option value="">— Selecciona —</option></select>
+      </div>
+      <div>
+        <label>Queja dirigida a (opcional)</label>
+        <select id="selTarget">
+          <option value="">— A nadie en concreto —</option>
+          <option value="el universo">El universo</option>
+          <option value="Dios del fantasy">Dios del fantasy</option>
+          <option value="los algoritmos">Los algoritmos de la PL</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="int-row">
+      <span class="int-lbl">Intensidad</span>
+      <input type="range" id="intSlider" min="1" max="10" value="5">
+      <span class="int-val" id="intVal">5</span>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label>Tu queja / lamento</label>
+      <textarea id="quejaText" placeholder="Capitán con 2 puntos, lesión en el último minuto, rival con suerte obscena..."></textarea>
+    </div>
+
+    <button class="submit-btn" onclick="submitQueja()">😭 ENVIAR LAMENTO</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FEED -->
+  <div class="feed-header">
+    <div class="feed-title">🔥 MURO DEL DOLOR</div>
+    <div class="feed-badge" id="feedBadge">0</div>
+  </div>
+
+  <div id="feed"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBBjwGGDXV-RWgLrQJYJFqVy_YuT9WJvqE",
+  authDomain: "punteirolos.firebaseapp.com",
+  databaseURL: "https://punteirolos-default-rtdb.firebaseio.com",
+  projectId: "punteirolos",
+  storageBucket: "punteirolos.firebasestorage.app",
+  messagingSenderId: "983901484290",
+  appId: "1:983901484290:web:1c1218542761e8d7983e1b"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+const quejasRef = ref(db, "quejas");
+
+const managers = [
+  {rank:1,  team:"Abeledos Team",          name:"Camilo Rodríguez",          pts:67},
+  {rank:2,  team:"Liverprol FC",            name:"Adrián Prol",               pts:66},
+  {rank:3,  team:"Aston Vulos",             name:"Kepa Sayou",                pts:66},
+  {rank:4,  team:"Os meninhos",             name:"Roi Valcárcel",             pts:66},
+  {rank:5,  team:"Rober Bielsa",            name:"Rober Bielsa",              pts:64},
+  {rank:6,  team:"All Blacks",              name:"Adrian Vazquez",            pts:60},
+  {rank:7,  team:"Drinks Team",             name:"Michi Rodriguez",           pts:60},
+  {rank:8,  team:"The Admin",               name:"Alberto Vázquez",           pts:58},
+  {rank:9,  team:"A Penela CF",             name:"David Pérez Rodríguez",     pts:58},
+  {rank:10, team:"UD Torre Pacheco",        name:"Figo Dido",                 pts:55},
+  {rank:11, team:"Chaos FC",               name:"Sérgio Méndez",             pts:53},
+  {rank:12, team:"Figo NO",                name:"Marcos Pérez",              pts:51},
+  {rank:13, team:"O Casar",               name:"Alex Gonda",                pts:51},
+  {rank:14, team:"La Conchabanza",         name:"Rubén Rodríguez",           pts:50},
+  {rank:15, team:"Cobra Kai",             name:"Omar López Parga",           pts:50},
+  {rank:16, team:"Obvelot",               name:"Borja Casar",               pts:49},
+  {rank:17, team:"Jouventus de Següín",   name:"Jou Vázquez",               pts:42},
+  {rank:18, team:"Casas Baratas",         name:"Roberto Varela Prada",       pts:41},
+  {rank:19, team:"Galaicos",              name:"Manuel Vázquez Rodríguez",   pts:36},
+  {rank:20, team:"Equipo Multiverso",     name:"Fran López Mariño",          pts:27},
+];
+
+// ── Standings strip ──
+const strip = document.getElementById("standingsRow");
+managers.forEach(m => {
+  const c = document.createElement("div");
+  c.className = "stand-chip"+(m.rank===1?" p1":"")+(m.rank===20?" p20":"");
+  c.innerHTML = `<div class="chip-pos">${m.rank}</div><div class="chip-name">${m.name.split(" ")[0]}</div><div class="chip-pts">${m.pts}p</div>`;
+  c.onclick = () => {
+    document.getElementById("selManager").value = m.rank;
+    document.querySelectorAll(".stand-chip").forEach(x => x.classList.remove("sel"));
+    c.classList.add("sel");
+  };
+  strip.appendChild(c);
+});
+
+// ── Selects ──
+const sm = document.getElementById("selManager");
+const st = document.getElementById("selTarget");
+managers.forEach(m => {
+  const o1 = document.createElement("option"); o1.value=m.rank; o1.textContent=`#${m.rank} ${m.name} — ${m.team}`; sm.appendChild(o1);
+  const o2 = document.createElement("option"); o2.value=m.name; o2.textContent=`#${m.rank} ${m.name}`; st.appendChild(o2);
+});
+
+// ── Slider ──
+const slider = document.getElementById("intSlider");
+const intVal = document.getElementById("intVal");
+slider.oninput = () => intVal.textContent = slider.value;
+
+// ── Helpers ──
+function initials(n){ return n.split(" ").slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
+function nowTime(){ return new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}); }
+function rankClass(r){ if(r===1)return"p1"; if(r===2)return"p2"; if(r===3)return"p3"; if(r>=18)return"bot"; return""; }
+
+// ── Escucha en tiempo real ──
+onValue(query(quejasRef, orderByChild("ts")), snapshot => {
+  const data = snapshot.val();
+  const quejas = data ? Object.values(data).reverse() : [];
+  renderFeed(quejas);
+});
+
+// ── Submit ──
+window.submitQueja = async function() {
+  const rk  = document.getElementById("selManager").value;
+  const txt = document.getElementById("quejaText").value.trim();
+  if(!rk) { showToast("⚠️ ELIGE TU EQUIPO", true); return; }
+  if(!txt){ showToast("⚠️ ESCRIBE TU QUEJA", true); return; }
+
+  const m      = managers.find(x => x.rank == rk);
+  const target = document.getElementById("selTarget").value;
+
+  try {
+    await push(quejasRef, {
+      managerRank: m.rank,
+      managerName: m.name,
+      managerTeam: m.team,
+      managerPts:  m.pts,
+      target,
+      txt,
+      intens: parseInt(slider.value),
+      time:   nowTime(),
+      ts:     Date.now()
+    });
+
+    document.getElementById("selManager").value = "";
+    document.getElementById("selTarget").value  = "";
+    document.getElementById("quejaText").value  = "";
+    slider.value = 5; intVal.textContent = "5";
+    document.querySelectorAll(".stand-chip").forEach(x => x.classList.remove("sel"));
+    showToast("✅ LAMENTO REGISTRADO");
+  } catch(e) {
+    console.error(e);
+    showToast("❌ ERROR AL GUARDAR", true);
+  }
+}
+
+// ── Render ──
+function renderFeed(quejas) {
+  document.getElementById("feedBadge").textContent = quejas.length;
+  const feed = document.getElementById("feed");
+  if(!quejas.length){
+    feed.innerHTML = `<div class="empty"><div class="empty-icon">🏆</div><div class="empty-txt">Nadie se queja todavía.<br>¿Todo va bien? Imposible.</div></div>`;
+    return;
+  }
+  feed.innerHTML = quejas.map(q => {
+    const dots = Array.from({length:10}, (_,i) => `<div class="c-dot ${i<q.intens?"on":""}"></div>`).join("");
+    const tgt  = q.target ? ` → <span class="c-target">${q.target}</span>` : "";
+    return `<div class="complaint">
+      <div class="c-top">
+        <div class="c-manager">
+          <div class="c-avatar">${initials(q.managerName)}</div>
+          <div>
+            <div class="c-name">${q.managerName}${tgt}</div>
+            <div class="c-team">${q.managerTeam}</div>
+          </div>
+        </div>
+        <div class="c-right">
+          <div class="c-dots">${dots}</div>
+        </div>
+      </div>
+      <div class="c-text">${q.txt}</div>
+      <div class="c-footer">
+        <span>${q.time}</span>
+        <span class="c-rank ${rankClass(q.managerRank)}">#${q.managerRank} · ${q.managerPts} pts</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function showToast(msg, err=false){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (err ? " err" : "");
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+</script>
+</body>
+</html>
